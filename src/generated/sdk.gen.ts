@@ -732,7 +732,7 @@ export class Scans extends HeyApiClient {
     /**
      * Start a bulk AI visibility scan
      *
-     * Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Costs 5 credits per check (prompts × engines), +8 with web search, +1 per check with sentiment. Charged upfront.
+     * Runs a grid of prompts × engines as a background job. Poll GET /v1/scans/:id until data.done is true. Check progress.failed even when the scan is completed. Costs 5 credits per check (prompts × engines), +8 with web search, +1 per check with sentiment. Charged upfront.
      */
     public create<ThrowOnError extends boolean = true>(options: Options<PostV1ScansData, ThrowOnError>): RequestResult<PostV1ScansResponses, PostV1ScansErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1ScansResponses, PostV1ScansErrors, ThrowOnError>({
