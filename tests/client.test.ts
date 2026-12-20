@@ -303,5 +303,11 @@ it('routes discovery and Search Console requests and accepts cron-only Grok trac
     '/v1/trackers/',
   ]);
   expect(new URL(requests[1]!.url).searchParams.get('segment')).toBe('climbing');
-  expect(await requests[2]!.json()).toMatchObject({ engines: ['grok'], runNow: true });
+  expect(await requests[2]!.json()).toEqual({
+    brandId: 'brand',
+    cronExpression: '0 9 * * *',
+    timezone: 'UTC',
+    engines: ['grok'],
+    runNow: true,
+  });
 });
