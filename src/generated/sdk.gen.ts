@@ -281,7 +281,7 @@ export class Rank extends HeyApiClient {
     /**
      * Google rank and AI Overview presence for a keyword
      *
-     * Returns where a domain ranks in Google organic results for a keyword, and whether it appears in the Google AI Overview. Pass a domain, or a brandId to use the brand's domain.
+     * Returns where a domain ranks in Google organic results for a keyword, and whether it appears in the Google AI Overview. Pass a domain, or a brandId to use the brand's domain. Costs 1 credit per call.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1RankData, ThrowOnError>): RequestResult<PostV1RankResponses, PostV1RankErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1RankResponses, PostV1RankErrors, ThrowOnError>({
@@ -300,7 +300,7 @@ export class Keywords2 extends HeyApiClient {
     /**
      * Search volume and metrics for a list of keywords
      *
-     * Returns monthly search volume, CPC, and competition for each keyword. Pass a list of keywords, or a brandId to use the brand's saved keywords. Costs 1 credit per keyword, with a minimum of 20 credits per call.
+     * Returns monthly search volume, CPC, and competition for each keyword. Pass a list of keywords, or a brandId to use the brand's saved keywords. Costs 2 credits per call, for up to 100 keywords.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1KeywordsData, ThrowOnError>): RequestResult<PostV1KeywordsResponses, PostV1KeywordsErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1KeywordsResponses, PostV1KeywordsErrors, ThrowOnError>({
@@ -319,7 +319,7 @@ export class KeywordIdeas extends HeyApiClient {
     /**
      * Related keyword ideas for a seed keyword
      *
-     * Returns keywords related to a seed keyword, each with search volume, CPC, competition, and search intent. By default (mode 'suggestions') it returns keywords that contain the seed phrase, the most on-topic set. Use 'related' for semantically related searches, or 'ideas' for a broad category-based set. Costs 3 credits.
+     * Returns keywords related to a seed keyword, each with search volume, CPC, competition, and search intent. By default (mode 'suggestions') it returns keywords that contain the seed phrase, the most on-topic set. Use 'related' for semantically related searches, or 'ideas' for a broad category-based set. Costs 1 credit.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1KeywordIdeasData, ThrowOnError>): RequestResult<PostV1KeywordIdeasResponses, PostV1KeywordIdeasErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1KeywordIdeasResponses, PostV1KeywordIdeasErrors, ThrowOnError>({
@@ -338,7 +338,7 @@ export class AiKeywordVolume extends HeyApiClient {
     /**
      * AI search volume for a list of keywords
      *
-     * Returns how often each keyword is searched inside AI assistants, with a monthly trend. Costs 2 credits per keyword.
+     * Returns how often each keyword is searched inside AI assistants, with a monthly trend. Costs 1 credit per call, for up to 100 keywords.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1AiKeywordVolumeData, ThrowOnError>): RequestResult<PostV1AiKeywordVolumeResponses, PostV1AiKeywordVolumeErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1AiKeywordVolumeResponses, PostV1AiKeywordVolumeErrors, ThrowOnError>({
@@ -357,7 +357,7 @@ export class Visibility extends HeyApiClient {
     /**
      * Check whether AI models mention a brand for a prompt
      *
-     * Runs a prompt across the selected AI engines (ChatGPT, Claude, Gemini, Perplexity) and reports whether the brand is mentioned, its position, competitors named alongside it, and a coverage / share-of-voice / sentiment rollup. Costs 3 credits per engine (+1 per engine when sentiment is enabled).
+     * Runs a prompt across the selected AI engines (ChatGPT, Claude, Gemini, Perplexity, Grok) and reports whether the brand is mentioned, its position, competitors named alongside it, and a coverage / share-of-voice / sentiment rollup. Each prompt costs 1 credit per group of up to 3 engines. Web search adds 2 per group. Add 1 each for Sol, Sonnet, Hydrogen and Grok, or 2 each for Opus and Carbon. Only successful engines count. Sentiment is included.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1VisibilityData, ThrowOnError>): RequestResult<PostV1VisibilityResponses, PostV1VisibilityErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1VisibilityResponses, PostV1VisibilityErrors, ThrowOnError>({
@@ -376,7 +376,7 @@ export class Prompts2 extends HeyApiClient {
     /**
      * Run a prompt across AI models and get their answers
      *
-     * Sends one prompt to the selected AI engines (ChatGPT, Claude, Gemini, Perplexity) and returns each model's full answer plus the sources it cited. Optionally pick the model per engine with `models`. Costs 3 credits per engine.
+     * Sends one prompt to the selected AI engines (ChatGPT, Claude, Gemini, Perplexity, Grok) and returns each model's full answer plus the sources it cited. Optionally pick the model per engine with `models`. Each prompt costs 1 credit per group of up to 3 engines. Web search adds 2 per group. Add 1 each for Sol, Sonnet, Hydrogen and Grok, or 2 each for Opus and Carbon. Only successful engines count.
      */
     public run<ThrowOnError extends boolean = true>(options: Options<PostV1PromptsRunData, ThrowOnError>): RequestResult<PostV1PromptsRunResponses, PostV1PromptsRunErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1PromptsRunResponses, PostV1PromptsRunErrors, ThrowOnError>({
@@ -395,7 +395,7 @@ export class Models extends HeyApiClient {
     /**
      * List the AI models available per engine
      *
-     * Returns the models you can choose per engine on the visibility, prompt, and scan endpoints, plus each engine's default. Pass a chosen model through the `models` field on those endpoints. Free, no credits.
+     * Returns the models you can choose per engine on the visibility, prompt, and scan endpoints, plus each engine's default and modelSurcharges in credits per prompt. Grok and Perplexity are unavailable in bulk scans. Pass a chosen model through the `models` field on those endpoints. Free, no credits.
      */
     public list<ThrowOnError extends boolean = true>(options?: Options<GetV1ModelsData, ThrowOnError>): RequestResult<GetV1ModelsResponses, GetV1ModelsErrors, ThrowOnError> {
         return (options?.client ?? this.client).get<GetV1ModelsResponses, GetV1ModelsErrors, ThrowOnError>({
@@ -425,7 +425,9 @@ export class Trackers extends HeyApiClient {
     /**
      * List scheduled trackers
      *
-     * Returns all trackers for the organization. Free.
+     * Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.
+     *
+     * @deprecated
      */
     public list<ThrowOnError extends boolean = true>(options?: Options<GetV1TrackersData, ThrowOnError>): RequestResult<GetV1TrackersResponses, GetV1TrackersErrors, ThrowOnError> {
         return (options?.client ?? this.client).get<GetV1TrackersResponses, GetV1TrackersErrors, ThrowOnError>({
@@ -438,7 +440,9 @@ export class Trackers extends HeyApiClient {
     /**
      * Schedule a recurring visibility scan for a brand
      *
-     * Creates a tracker that re-runs a saved brand's prompts across its AI engines on a schedule, saving a snapshot each time for history and alerts. Managing trackers is free; each scheduled run spends 3 credits per engine per prompt.
+     * Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.
+     *
+     * @deprecated
      */
     public create<ThrowOnError extends boolean = true>(options: Options<PostV1TrackersData, ThrowOnError>): RequestResult<PostV1TrackersResponses, PostV1TrackersErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1TrackersResponses, PostV1TrackersErrors, ThrowOnError>({
@@ -454,6 +458,10 @@ export class Trackers extends HeyApiClient {
     
     /**
      * Delete a tracker
+     *
+     * Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.
+     *
+     * @deprecated
      */
     public delete<ThrowOnError extends boolean = true>(options: Options<DeleteV1TrackersByIdData, ThrowOnError>): RequestResult<DeleteV1TrackersByIdResponses, DeleteV1TrackersByIdErrors, ThrowOnError> {
         return (options.client ?? this.client).delete<DeleteV1TrackersByIdResponses, DeleteV1TrackersByIdErrors, ThrowOnError>({
@@ -465,6 +473,10 @@ export class Trackers extends HeyApiClient {
     
     /**
      * Get a tracker
+     *
+     * Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.
+     *
+     * @deprecated
      */
     public get<ThrowOnError extends boolean = true>(options: Options<GetV1TrackersByIdData, ThrowOnError>): RequestResult<GetV1TrackersByIdResponses, GetV1TrackersByIdErrors, ThrowOnError> {
         return (options.client ?? this.client).get<GetV1TrackersByIdResponses, GetV1TrackersByIdErrors, ThrowOnError>({
@@ -476,6 +488,10 @@ export class Trackers extends HeyApiClient {
     
     /**
      * Update a tracker (cadence, enable/disable, rename)
+     *
+     * Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.
+     *
+     * @deprecated
      */
     public update<ThrowOnError extends boolean = true>(options: Options<PatchV1TrackersByIdData, ThrowOnError>): RequestResult<PatchV1TrackersByIdResponses, PatchV1TrackersByIdErrors, ThrowOnError> {
         return (options.client ?? this.client).patch<PatchV1TrackersByIdResponses, PatchV1TrackersByIdErrors, ThrowOnError>({
@@ -492,7 +508,9 @@ export class Trackers extends HeyApiClient {
     /**
      * Run a tracker now
      *
-     * Enqueues an immediate scan for the tracker (in addition to its schedule). The scan spends credits when it runs. Returns queued=false if the job queue is not configured.
+     * Legacy tracker endpoint. Use /v1/reports for recurring visibility checks. Configuration is free. Runs use per-prompt visibility pricing.
+     *
+     * @deprecated
      */
     public run<ThrowOnError extends boolean = true>(options: Options<PostV1TrackersByIdRunData, ThrowOnError>): RequestResult<PostV1TrackersByIdRunResponses, PostV1TrackersByIdRunErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1TrackersByIdRunResponses, PostV1TrackersByIdRunErrors, ThrowOnError>({
@@ -520,7 +538,7 @@ export class Scans extends HeyApiClient {
     /**
      * Start a bulk AI visibility scan
      *
-     * Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Costs 5 credits per check (prompts × engines), +1 per check with sentiment. Charged upfront.
+     * Runs a grid of prompts × engines as a background job. Returns a scan id immediately (status 'pending'); poll GET /v1/scans/:id until 'completed'. Charged upfront per prompt for up to 3 engines. The base price is 1 credit, plus 2 for web search. Add 1 each for Sol, Sonnet and Hydrogen, or 2 each for Opus and Carbon. Sentiment is included.
      */
     public create<ThrowOnError extends boolean = true>(options: Options<PostV1ScansData, ThrowOnError>): RequestResult<PostV1ScansResponses, PostV1ScansErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1ScansResponses, PostV1ScansErrors, ThrowOnError>({
@@ -550,9 +568,9 @@ export class Scans extends HeyApiClient {
 
 export class Alerts extends HeyApiClient {
     /**
-     * Visibility change alerts from your trackers
+     * Recorded visibility changes
      *
-     * Returns the change events your trackers detected between scheduled runs — when your brand is dropped from or added to a prompt, its position moves, a competitor newly appears, or sentiment shifts. Poll this to react to visibility changes. Free.
+     * Returns recorded changes between runs — when your brand is dropped from or added to a prompt, its position moves, a competitor newly appears, or sentiment shifts. Free.
      */
     public get<ThrowOnError extends boolean = true>(options?: Options<GetV1AlertsData, ThrowOnError>): RequestResult<GetV1AlertsResponses, GetV1AlertsErrors, ThrowOnError> {
         return (options?.client ?? this.client).get<GetV1AlertsResponses, GetV1AlertsErrors, ThrowOnError>({
@@ -567,7 +585,7 @@ export class Recommendations extends HeyApiClient {
     /**
      * Actionable recommendations to improve AI visibility
      *
-     * Analyzes a saved brand's stored visibility snapshots and returns prioritized, actionable recommendations — the prompts you're missing where competitors appear, negative-sentiment topics, weak engines, and your biggest competitive threat. Free (reads data you already collected). Run visibility checks or a tracker first to build up snapshots.
+     * Analyzes a saved brand's stored visibility snapshots and returns prioritized, actionable recommendations — the prompts you're missing where competitors appear, negative-sentiment topics, weak engines, and your biggest competitive threat. Free (reads data you already collected). Run visibility checks first to build up snapshots.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1RecommendationsData, ThrowOnError>): RequestResult<PostV1RecommendationsResponses, PostV1RecommendationsErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1RecommendationsResponses, PostV1RecommendationsErrors, ThrowOnError>({
@@ -586,7 +604,7 @@ export class Notifications extends HeyApiClient {
     /**
      * List notification subscriptions
      *
-     * Lists the email and webhook notifications that deliver tracker alerts (visibility changes). Free.
+     * Lists the email and webhook notifications configured for visibility alerts. Free.
      */
     public list<ThrowOnError extends boolean = true>(options?: Options<GetV1NotificationsData, ThrowOnError>): RequestResult<GetV1NotificationsResponses, GetV1NotificationsErrors, ThrowOnError> {
         return (options?.client ?? this.client).get<GetV1NotificationsResponses, GetV1NotificationsErrors, ThrowOnError>({
@@ -599,7 +617,7 @@ export class Notifications extends HeyApiClient {
     /**
      * Create a notification subscription
      *
-     * Create an email or webhook notification for tracker alerts. Email notifications take one or more recipients; webhook notifications get a signing secret. Free.
+     * Create an email or webhook notification for visibility alerts. Scheduled reports do not trigger notifications. Email notifications take one or more recipients; webhook notifications get a signing secret. Free.
      */
     public create<ThrowOnError extends boolean = true>(options: Options<PostV1NotificationsData, ThrowOnError>): RequestResult<PostV1NotificationsResponses, PostV1NotificationsErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1NotificationsResponses, PostV1NotificationsErrors, ThrowOnError>({
@@ -679,7 +697,7 @@ export class Backlinks extends HeyApiClient {
     /**
      * Backlink profile summary for a domain
      *
-     * Returns a domain's backlink profile: total backlinks, referring domains, domain rank (authority), spam score, broken links, and a breakdown by link type and country. Costs 8 credits.
+     * Returns a domain's backlink profile: total backlinks, referring domains, domain rank (authority), spam score, broken links, and a breakdown by link type and country. Costs 1 credit.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1BacklinksData, ThrowOnError>): RequestResult<PostV1BacklinksResponses, PostV1BacklinksErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1BacklinksResponses, PostV1BacklinksErrors, ThrowOnError>({
@@ -698,7 +716,7 @@ export class DomainOverview extends HeyApiClient {
     /**
      * Organic search overview for a domain
      *
-     * Returns a domain's organic search footprint: how many keywords it ranks for, estimated monthly organic traffic, position distribution (top 3/10/20/100), and how its rankings are moving. Pass a domain, or a brandId to use the brand's domain. Costs 5 credits.
+     * Returns a domain's organic search footprint: how many keywords it ranks for, estimated monthly organic traffic, position distribution (top 3/10/20/100), and how its rankings are moving. Pass a domain, or a brandId to use the brand's domain. Costs 1 credit.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1DomainOverviewData, ThrowOnError>): RequestResult<PostV1DomainOverviewResponses, PostV1DomainOverviewErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1DomainOverviewResponses, PostV1DomainOverviewErrors, ThrowOnError>({
@@ -717,7 +735,7 @@ export class RankedKeywords extends HeyApiClient {
     /**
      * Keywords a domain ranks for in Google
      *
-     * Returns the keywords a domain currently ranks for in Google organic search, each with its position, search volume, CPC, difficulty, estimated traffic value, and the ranking URL. Pass a domain, or a brandId to use the brand's domain. Results are ordered by estimated traffic value. Costs 10 credits.
+     * Returns the keywords a domain currently ranks for in Google organic search, each with its position, search volume, CPC, difficulty, estimated traffic value, and the ranking URL. Pass a domain, or a brandId to use the brand's domain. Results are ordered by estimated traffic value. Costs 1 credit.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1RankedKeywordsData, ThrowOnError>): RequestResult<PostV1RankedKeywordsResponses, PostV1RankedKeywordsErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1RankedKeywordsResponses, PostV1RankedKeywordsErrors, ThrowOnError>({
@@ -736,7 +754,7 @@ export class Audit extends HeyApiClient {
     /**
      * On-page SEO audit for a URL
      *
-     * Runs an instant on-page SEO audit of a single URL and returns its on-page score, the specific issues found (missing title, no H1, broken links, render-blocking resources, and more), meta summary, and load timing. Costs 2 credits.
+     * Runs an instant on-page SEO audit of a single URL and returns its on-page score, the specific issues found (missing title, no H1, broken links, render-blocking resources, and more), meta summary, and load timing. Costs 1 credit.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1AuditData, ThrowOnError>): RequestResult<PostV1AuditResponses, PostV1AuditErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1AuditResponses, PostV1AuditErrors, ThrowOnError>({
@@ -755,7 +773,7 @@ export class Mentions extends HeyApiClient {
     /**
      * Real AI answers that mention a brand
      *
-     * Finds the actual AI answers (Google AI Overviews or ChatGPT) where a brand is mentioned, including the user question that triggered them, the answer text, cited sources, and other brands named. Costs 35 credits.
+     * Finds the actual AI answers (Google AI Overviews or ChatGPT) where a brand is mentioned, including the user question that triggered them, the answer text, cited sources, and other brands named. Costs 2 credits.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1MentionsData, ThrowOnError>): RequestResult<PostV1MentionsResponses, PostV1MentionsErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1MentionsResponses, PostV1MentionsErrors, ThrowOnError>({
@@ -772,7 +790,7 @@ export class Mentions extends HeyApiClient {
     /**
      * Month-by-month AI mention history for a brand
      *
-     * Returns roughly the last 13 months of how often a brand is mentioned in AI answers, with the AI search volume behind those mentions. Use it to chart whether your AI visibility is trending up or down. Costs 35 credits.
+     * Returns roughly the last 13 months of how often a brand is mentioned in AI answers, with the AI search volume behind those mentions. Use it to chart whether your AI visibility is trending up or down. Costs 2 credits.
      */
     public history<ThrowOnError extends boolean = true>(options: Options<PostV1MentionsHistoryData, ThrowOnError>): RequestResult<PostV1MentionsHistoryResponses, PostV1MentionsHistoryErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1MentionsHistoryResponses, PostV1MentionsHistoryErrors, ThrowOnError>({
@@ -791,7 +809,7 @@ export class Citations extends HeyApiClient {
     /**
      * Pages and domains AI models cite about a brand
      *
-     * Returns the pages (or domains) most frequently cited as sources by AI answers that mention a brand, with each source's mention count. `total_mentions` is the brand's whole citation corpus; `share` is each source's slice of that corpus (small when the corpus is large), while `share_of_returned` is its slice of just the sources returned here. Reveals which content is shaping what AI says about you. Costs 35 credits.
+     * Returns the pages (or domains) most frequently cited as sources by AI answers that mention a brand, with each source's mention count. `total_mentions` is the brand's whole citation corpus; `share` is each source's slice of that corpus (small when the corpus is large), while `share_of_returned` is its slice of just the sources returned here. Reveals which content is shaping what AI says about you. Costs 2 credits.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1CitationsData, ThrowOnError>): RequestResult<PostV1CitationsResponses, PostV1CitationsErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1CitationsResponses, PostV1CitationsErrors, ThrowOnError>({
@@ -810,7 +828,7 @@ export class Competitors2 extends HeyApiClient {
     /**
      * SERP competitors for a set of keywords
      *
-     * Returns the domains competing for the given keywords in Google search, ranked by visibility, with average position and estimated traffic value. Costs 5 credits.
+     * Returns the domains competing for the given keywords in Google search, ranked by visibility, with average position and estimated traffic value. Costs 1 credit.
      */
     public get<ThrowOnError extends boolean = true>(options: Options<PostV1CompetitorsData, ThrowOnError>): RequestResult<PostV1CompetitorsResponses, PostV1CompetitorsErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PostV1CompetitorsResponses, PostV1CompetitorsErrors, ThrowOnError>({

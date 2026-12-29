@@ -198,7 +198,7 @@ export type PostV1BrandsData = {
         aliases?: Array<string>;
         category?: string;
         location?: string;
-        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'perplexity'>;
+        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'perplexity' | 'grok'>;
         prompts?: Array<string>;
         competitors?: Array<string>;
         keywords?: Array<string>;
@@ -376,7 +376,7 @@ export type PatchV1BrandsByIdData = {
         aliases?: Array<string>;
         category?: string;
         location?: string;
-        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'perplexity'>;
+        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'perplexity' | 'grok'>;
         prompts?: Array<string>;
         competitors?: Array<string>;
         keywords?: Array<string>;
@@ -779,7 +779,7 @@ export type GetV1BrandsByIdTimelineData = {
         id: string;
     };
     query?: {
-        engine?: 'chatgpt' | 'claude' | 'gemini' | 'perplexity';
+        engine?: 'chatgpt' | 'claude' | 'gemini' | 'perplexity' | 'grok';
         from?: string;
         to?: string;
     };
@@ -846,7 +846,7 @@ export type GetV1BrandsByIdOverviewData = {
         id: string;
     };
     query?: {
-        engine?: 'chatgpt' | 'claude' | 'gemini' | 'perplexity';
+        engine?: 'chatgpt' | 'claude' | 'gemini' | 'perplexity' | 'grok';
         from?: string;
         to?: string;
     };
@@ -1006,6 +1006,9 @@ export type PostV1KeywordsData = {
          */
         brandId?: string;
         location?: string;
+        /**
+         * Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.
+         */
         language?: string;
     };
     path?: never;
@@ -1087,6 +1090,9 @@ export type PostV1KeywordIdeasData = {
          */
         mode?: 'suggestions' | 'related' | 'ideas';
         location?: string;
+        /**
+         * Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.
+         */
         language?: string;
         limit?: number;
     };
@@ -1162,6 +1168,9 @@ export type PostV1AiKeywordVolumeData = {
     body: {
         keywords: Array<string>;
         location?: string;
+        /**
+         * Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.
+         */
         language?: string;
     };
     path?: never;
@@ -1234,28 +1243,29 @@ export type PostV1VisibilityData = {
     body: {
         brand: string;
         prompt: string;
-        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'perplexity'>;
+        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'perplexity' | 'grok'>;
         web_search?: boolean;
         /**
          * Competitor names to detect alongside your brand. Enables `competitors_found` per engine and the `share_of_voice` rollup.
          */
         competitors?: Array<string>;
         /**
-         * Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Adds 1 credit per engine.
+         * Classify how each engine that mentions the brand portrays it (positive/neutral/negative). Included at no extra cost.
          */
         sentiment?: boolean;
         /**
-         * Optional saved brand id. When set, the result is stored as a snapshot for history and timeline queries.
+         * Optional saved brand ID. Saves answers and citations to prompt history and snapshots to the timeline.
          */
         brandId?: string;
         /**
-         * Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.
+         * Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine. Defaults are used for engines you omit.
          */
         models?: {
             chatgpt?: string;
             claude?: string;
             gemini?: string;
             perplexity?: string;
+            grok?: string;
         };
     };
     path?: never;
@@ -1334,6 +1344,7 @@ export type PostV1VisibilityResponses = {
                 mentioned: boolean;
                 position: number | null;
                 competitors_found: Array<string>;
+                competitor_candidates_found: Array<string>;
                 sentiment?: string | null;
                 sources: Array<string>;
                 answer?: string;
@@ -1347,17 +1358,22 @@ export type PostV1VisibilityResponse = PostV1VisibilityResponses[keyof PostV1Vis
 
 export type PostV1PromptsRunData = {
     body: {
+        /**
+         * Saved brand ID. Include it to store the prompt, answers and citations in this brand’s prompt history.
+         */
+        brandId?: string;
         prompt: string;
-        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'perplexity'>;
+        engines?: Array<'chatgpt' | 'claude' | 'gemini' | 'grok' | 'perplexity'>;
         web_search?: boolean;
         /**
-         * Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for the supported models per engine.
+         * Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for the supported models per engine.
          */
         models?: {
             chatgpt?: string;
             claude?: string;
             gemini?: string;
             perplexity?: string;
+            grok?: string;
         };
     };
     path?: never;
@@ -1467,6 +1483,12 @@ export type GetV1ModelsResponses = {
                 engine: string;
                 default: string;
                 models: Array<string>;
+                /**
+                 * Extra credits per prompt by model ID, including the default. Add these to the engine group and web search charges.
+                 */
+                modelSurcharges: {
+                    [key: string]: number;
+                };
             }>;
         };
     };
@@ -1479,7 +1501,7 @@ export type GetV1SnapshotsData = {
     path?: never;
     query?: {
         brand_id?: string;
-        engine?: 'chatgpt' | 'claude' | 'gemini' | 'perplexity';
+        engine?: 'chatgpt' | 'claude' | 'gemini' | 'perplexity' | 'grok';
         prompt?: string;
         mentioned?: boolean;
         from?: string;
@@ -1626,7 +1648,7 @@ export type PostV1TrackersData = {
             perplexity?: string;
         };
         /**
-         * Classify sentiment on each run. Adds 1 credit per engine per prompt.
+         * Include sentiment. Sentiment is included in visibility pricing.
          */
         captureSentiment?: boolean;
     };
@@ -1839,6 +1861,9 @@ export type PatchV1TrackersByIdData = {
             gemini?: string;
             perplexity?: string;
         };
+        /**
+         * Include sentiment. Sentiment is included in visibility pricing.
+         */
         captureSentiment?: boolean;
     };
     path: {
@@ -2049,7 +2074,7 @@ export type PostV1ScansData = {
         domain?: string;
         prompts: Array<string>;
         /**
-         * Async-capable engines only (chatgpt, claude, gemini). Perplexity has no async mode — use /v1/visibility for it.
+         * Async-capable engines only (chatgpt, claude, gemini). Use /v1/visibility for Perplexity or Grok.
          */
         engines?: Array<'chatgpt' | 'claude' | 'gemini'>;
         competitors?: Array<string>;
@@ -2060,7 +2085,7 @@ export type PostV1ScansData = {
          */
         brandId?: string;
         /**
-         * Optional per-engine model override, e.g. { "chatgpt": "gpt-4o" }. See GET /v1/models for supported models. Defaults are used for engines you omit.
+         * Optional per-engine model override, e.g. { "chatgpt": "gpt-6.2-sol" }. See GET /v1/models for supported models. Defaults are used for engines you omit.
          */
         models?: {
             chatgpt?: string;
@@ -2885,6 +2910,9 @@ export type PostV1DomainOverviewData = {
          */
         brandId?: string;
         location?: string;
+        /**
+         * Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.
+         */
         language?: string;
     };
     path?: never;
@@ -2974,6 +3002,9 @@ export type PostV1RankedKeywordsData = {
          */
         brandId?: string;
         location?: string;
+        /**
+         * Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.
+         */
         language?: string;
         limit?: number;
     };
@@ -3131,10 +3162,16 @@ export type PostV1MentionsData = {
          */
         domain?: string;
         /**
-         * Which AI surface to search. `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only).
+         * `google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.
          */
         platform?: 'google' | 'chat_gpt';
+        /**
+         * Country name. If only language is given, the first supported country is used.
+         */
         location?: string;
+        /**
+         * Search language. Defaults to the first supported language for the country. Answers may be in another language.
+         */
         language?: string;
         /**
          * Where in the AI response to look for the brand.
@@ -3229,8 +3266,17 @@ export type PostV1MentionsHistoryData = {
          * The brand's domain (e.g. 'polar.sh'). Strongly recommended — scopes results to answers that actually cite your site, which disambiguates common-word brand names. Without it, matching falls back to the brand name in the answer text.
          */
         domain?: string;
+        /**
+         * `google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.
+         */
         platform?: 'google' | 'chat_gpt';
+        /**
+         * Country name. If only language is given, the first supported country is used.
+         */
         location?: string;
+        /**
+         * Search language. Defaults to the first supported language for the country. Answers may be in another language.
+         */
         language?: string;
         scope?: Array<'any' | 'question' | 'answer' | 'brand_entities' | 'fan_out_queries'>;
     };
@@ -3309,10 +3355,16 @@ export type PostV1CitationsData = {
          */
         group_by?: 'pages' | 'domains';
         /**
-         * `google` = Google AI Overviews (all locales). `chat_gpt` = ChatGPT (US + English only).
+         * `google` = Google AI Overviews. `chat_gpt` = ChatGPT. If you provide both location and language, the pair must be supported. Omit both for US English.
          */
         platform?: 'google' | 'chat_gpt';
+        /**
+         * Country name. If only language is given, the first supported country is used.
+         */
         location?: string;
+        /**
+         * Search language. Defaults to the first supported language for the country. Answers may be in another language.
+         */
         language?: string;
         scope?: Array<'any' | 'question' | 'answer' | 'brand_entities' | 'fan_out_queries'>;
         limit?: number;
@@ -3386,6 +3438,9 @@ export type PostV1CompetitorsData = {
     body: {
         keywords: Array<string>;
         location?: string;
+        /**
+         * Language name or two-letter code (e.g. 'English' or 'en'). Defaults to 'English'.
+         */
         language?: string;
         limit?: number;
     };
