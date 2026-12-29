@@ -225,4 +225,6 @@ pnpm pack
 # Install the resulting .tgz in a consumer project to try it locally.
 ```
 
-Before publishing, update `package.json`, `src/version.ts`, and `CHANGELOG.md` together. Publish manually with `npm publish --access public` when ready. There is no automatic release workflow.
+Update `package.json`, `src/version.ts`, and `CHANGELOG.md` together on `main`. Once CI passes, publish a GitHub release tagged `v<version>` at that commit. The [Publish workflow](.github/workflows/publish.yml) verifies the tag and version, runs the full checks, and publishes the tested tarball with provenance.
+
+The npm trusted publisher for `@trackee/node` must match the repository `trackee-API/trackee-node`, workflow `publish.yml`, and GitHub environment `npm`. Allow direct publishing. The publish job authenticates through GitHub OIDC and needs no stored npm token.

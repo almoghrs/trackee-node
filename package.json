@@ -1,6 +1,6 @@
 {
   "name": "@trackee/node",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Trackee's official Node.js and TypeScript SDK",
   "author": "Trackee",
   "license": "Apache-2.0",
