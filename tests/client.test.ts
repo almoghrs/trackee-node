@@ -35,6 +35,38 @@ afterEach(() => {
 });
 
 describe('client and API contract', () => {
+  it('reads default model surcharges and sends a Grok prompt with search', async () => {
+    const engine = {
+      engine: 'grok',
+      default: 'grok-4.7',
+      models: ['grok-4.7'],
+      modelSurcharges: { 'grok-4.7': 1 },
+    };
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(json({ success: true, data: { engines: [engine] } }))
+      .mockResolvedValueOnce(json({ success: true, credits: { charged: 4, remaining: 6 }, data: {} }));
+    const client = makeClient(fetch);
+    const { data } = await client.models.list();
+    const grok = data.data.engines[0]!;
+    const extra: number | undefined = grok.modelSurcharges[grok.default];
+    expect(extra).toBe(1);
+    const body = { prompt: 'Best CRM?', models: { grok: grok.default }, web_search: true };
+    const result = await client.prompts.run({ body: { ...body, engines: ['grok'] } });
+    expect(await (fetch.mock.calls[1]![0] as Request).json()).toEqual({ ...body, engines: ['grok'] });
+    expect(result.data.credits.charged).toBe(4);
+  });
+  it.each([undefined, 'brand-123'])('only sends brandId for saved prompt history (%s)', async (brandId) => {
+    const prompt = 'Best CRM?';
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(
+        json({ success: true, credits: { charged: 1, remaining: 9 }, data: { prompt, results: [] } }),
+      );
+    const body = brandId ? { prompt, brandId } : { prompt };
+    await makeClient(fetch).prompts.run({ body });
+    expect(await (fetch.mock.calls[0]![0] as Request).json()).toEqual(body);
+  });
   it('requires a non-empty API key', () => {
     expect(() => new Trackee()).toThrow(TrackeeError);
     expect(() => new Trackee({ apiKey: '  ' })).toThrow(TrackeeError);
