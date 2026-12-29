@@ -56,6 +56,17 @@ describe('client and API contract', () => {
     expect(await (fetch.mock.calls[1]![0] as Request).json()).toEqual({ ...body, engines: ['grok'] });
     expect(result.data.credits.charged).toBe(4);
   });
+  it.each([undefined, 'brand-123'])('only sends brandId for saved prompt history (%s)', async (brandId) => {
+    const prompt = 'Best CRM?';
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(
+        json({ success: true, credits: { charged: 1, remaining: 9 }, data: { prompt, results: [] } }),
+      );
+    const body = brandId ? { prompt, brandId } : { prompt };
+    await makeClient(fetch).prompts.run({ body });
+    expect(await (fetch.mock.calls[0]![0] as Request).json()).toEqual(body);
+  });
   it('requires a non-empty API key', () => {
     expect(() => new Trackee()).toThrow(TrackeeError);
     expect(() => new Trackee({ apiKey: '  ' })).toThrow(TrackeeError);
